@@ -2,7 +2,9 @@
 
     <PropertyGroup>
         <OutputType>Exe</OutputType>
-        <TargetFramework>net8.0</TargetFramework>
+        <!-- MSBuildLocator only finds SDKs whose major version is <= the runtime the tool runs on,
+             so the tool must ship a TFM per supported SDK major (SDK 10 needs a net10.0 build). -->
+        <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
         <RootNamespace>errorcodes_net_cli</RootNamespace>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
@@ -13,7 +15,11 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="Microsoft.Build.Locator" Version="1.7.8" />
+      <PackageReference Include="Microsoft.Build.Locator" Version="1.11.2" />
+      <!-- Compile-time only: MSBuildLocator loads the SDK's own MSBuild assemblies at runtime.
+           Overrides the 16.10 version pulled in by Workspaces.MSBuild 4.6, whose transitive
+           System.Drawing.Common 4.7.0 fails SDK 10's NuGet audit (NU1904). -->
+      <PackageReference Include="Microsoft.Build.Framework" Version="17.11.48" ExcludeAssets="runtime" />
       <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.3.4" />
       <PackageReference Include="Microsoft.CodeAnalysis.Common" Version="4.6.0" />
       <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="4.6.0" />
